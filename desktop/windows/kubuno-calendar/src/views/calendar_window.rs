@@ -28,6 +28,9 @@ use crate::controls::year_grid::{YearGrid, YearNavArgs};
 use crate::views::event_editor::EventEditor;
 use crate::Resources;
 
+/// The file types of the import / export dialogs.
+const ICS_FILTER: &str = "iCalendar (*.ics)|*.ics|All files (*.*)|*.*";
+
 /// Kubuno Calendar's main window.
 #[kubuno_desktop::view("calendar_window.kbview")]
 pub struct CalendarWindow {
@@ -375,9 +378,16 @@ impl CalendarWindow {
         }
         match kubuno_calendar_desktop_common::live::export_calendar(&cal) {
             Ok(bytes) => {
-                if let Some(path) = crate::file_dialog::save_ics(Resources::mgmt_export(), "calendar.ics") {
-                    if let Err(e) = std::fs::write(&path, &bytes) {
-                        kubuno_desktop::tracing::error!("[calendar] export write failed: {e}");
+                let mut dialog = SaveFileDialog::new();
+                dialog.title = Resources::mgmt_export().to_string();
+                dialog.filter = ICS_FILTER.into();
+                dialog.default_ext = "ics".into();
+                dialog.file_name = Some("calendar.ics".into());
+                if dialog.show_dialog_owned(self) == DialogResult::Ok {
+                    if let Some(path) = dialog.file_name {
+                        if let Err(e) = std::fs::write(&path, &bytes) {
+                            kubuno_desktop::tracing::error!("[calendar] export write failed: {e}");
+                        }
                     }
                 }
             }
@@ -391,7 +401,13 @@ impl CalendarWindow {
         if cal.is_empty() {
             return;
         }
-        let Some(path) = crate::file_dialog::open_ics(Resources::mgmt_import()) else { return };
+        let mut dialog = OpenFileDialog::new();
+        dialog.title = Resources::mgmt_import().to_string();
+        dialog.filter = ICS_FILTER.into();
+        if dialog.show_dialog_owned(self) != DialogResult::Ok {
+            return;
+        }
+        let Some(path) = dialog.file_name else { return };
         let content = match std::fs::read_to_string(&path) {
             Ok(c) => c,
             Err(e) => {

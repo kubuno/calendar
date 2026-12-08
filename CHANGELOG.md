@@ -11,6 +11,9 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Changed
 
+- **Desktop: the import and export dialogs are now the modern Explorer file dialogs, and reminders use the shared notification icon.** Importing and exporting an `.ics` file opens the same Explorer-style dialogs as the rest of Kubuno (quick access, search, the current Windows look) instead of the legacy dialog, and reminder balloons now come from the framework's shared notification-area icon.
+- **Desktop framework updated to `desktop-v0.1.6-alpha`**, which provides the shared file dialogs and the
+  notification-area icon used above.
 - **Desktop framework updated to `desktop-v0.1.5-alpha`: the Calendar desktop app uses less memory.** The framework
   now bounds the Direct2D image and icon caches and shares one HTTP client across all accounts instead of building a
   new TLS stack per sign-in, so the app keeps less in RAM.
@@ -20,6 +23,11 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Fixed
 
+- **The Visual Studio solution shows the shared calendar engine and mirrors the folders on disk.**
+  `Kubuno.Calendar.slnx` now lists `common/core` (`kubuno-calendar-core`, the engine the server and the desktop app
+  share) as the project `Kubuno.Calendar.Core` under a **Common** folder, so it can be opened, built and tested from
+  Visual Studio; the two desktop projects are filed under **Desktop/Common** and **Desktop/Windows**, like their
+  folders, instead of one flat Desktop folder.
 - **The Visual Studio solution lists the desktop projects.** `Kubuno.Calendar.slnx` now sets the Rust project type
   on the two desktop projects (Common and Windows); without it the local master multi-repository solution failed to
   load ("ProjectType '' not found") and Visual Studio showed nothing.
