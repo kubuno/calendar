@@ -11,6 +11,7 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Changed
 
+- **Desktop framework updated to `desktop-v0.1.7-alpha`, the portable framework.** No behaviour change for the Calendar desktop app.
 - **Desktop: the import and export dialogs are now the modern Explorer file dialogs, and reminders use the shared notification icon.** Importing and exporting an `.ics` file opens the same Explorer-style dialogs as the rest of Kubuno (quick access, search, the current Windows look) instead of the legacy dialog, and reminder balloons now come from the framework's shared notification-area icon.
 - **Desktop framework updated to `desktop-v0.1.6-alpha`**, which provides the shared file dialogs and the
   notification-area icon used above.
