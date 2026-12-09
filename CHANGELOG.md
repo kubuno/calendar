@@ -23,6 +23,7 @@ number at release time, and CI publishes that section as the GitHub Release note
 - The Windows desktop app now shows the Kubuno splash screen at startup, with progress steps in the UI language (`--no-splash` or `KUBUNO_NO_SPLASH=1` turn it off).
 
 ### Changed
+- Visual Studio web projects (`.esproj`) now reference `Kubuno.Web.Sdk` 1.0.2, the version shipped with the Kubuno Visual Studio extension, which removes the MSB4240 conflicting-version warning when building a solution.
 - Rust projects now build with `Kubuno.Rust.Sdk` 1.1.2, which fixes the workspace build arguments being passed to cargo as a single argument.
 - Desktop app built on kubuno-desktop 0.1.10-alpha: the ribbon's inline galleries now shrink before groups fold, and colour glyphs are drawn by the shared renderer. The splash screen is centred on the screen.
 
