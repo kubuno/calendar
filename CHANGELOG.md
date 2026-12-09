@@ -11,6 +11,8 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Fixed
 
+- Editing an event and changing its end (or start) time no longer blanks the screen with "Invalid time value"; unparseable times are ignored or reported as a validation error instead of crashing the editor (GitHub issue #1).
+
 - **Desktop: French period titles no longer title-cased.** The toolbar now reads "Semaine du 7 décembre 2026" and "Lundi 7 décembre 2026" instead of "Semaine Du 7 Décembre 2026"; English titles are unchanged.
 
 - **Desktop: labels no longer truncated with "…" in the toolbar and sidebar.** The "Today" button, the previous/next arrows, "Add a location" and "New booking page" are now wide enough in French and English, and the empty booking list is shown in the UI language ("Aucun planning") when running offline.

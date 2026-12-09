@@ -27,6 +27,7 @@ import {
   useCalendarSettings, timePattern, hourPattern, workDayFor, isWorkingHour,
   type CalendarSettings, type WeekStart, type WorkLocation,
 } from './calendarSettings'
+import { localDateTime, safeISO } from './slotTime'
 import { buildRrule, presetFromRrule, describeRrule } from './rrule'
 import { copyKubunoData, eventEnvelope, openLabelPicker } from './kubunoData'
 import RecurrenceCustomDialog from './RecurrenceCustomDialog'
@@ -939,19 +940,21 @@ function EventEditor({ mode, event, initialDate, initialEnd, initialDraft, calen
    * room list is drawn against it: asking "which rooms are free" needs the hour
    * the reader is looking at, not the one they will eventually save.
    */
+  const lastSlot = useRef<{ from: string; to: string }>({ from: new Date().toISOString(), to: new Date().toISOString() })
   const slot = useMemo(() => {
     if (allDay) {
       return { from: `${date}T00:00:00.000Z`, to: `${endDate || date}T23:59:59.000Z` }
     }
-    const ed = endDate || (endTime < startTime ? toISODate(addDays(new Date(`${date}T00:00:00`), 1)) : date)
-    return {
-      from: new Date(`${date}T${startTime}:00`).toISOString(),
-      to:   new Date(`${ed}T${endTime}:00`).toISOString(),
-    }
+    const nextDay = toISODate(addDays(new Date(`${date}T00:00:00`), 1))
+    const from = safeISO(localDateTime(date, startTime))
+    const to   = safeISO(localDateTime(endDate || (endTime < startTime ? nextDay : date), endTime))
+    // A half-typed or cleared time must not crash the render: keep the last valid slot.
+    if (from && to) lastSlot.current = { from, to }
+    return lastSlot.current
   }, [allDay, date, endDate, startTime, endTime])
 
   const slotRrule = useMemo(
-    () => (recur === 'custom' ? customRrule : buildRrule(recur, new Date(`${date}T${allDay ? '00:00' : startTime}:00`))) ?? null,
+    () => (recur === 'custom' ? customRrule : buildRrule(recur, localDateTime(date, allDay ? '00:00' : startTime) ?? new Date())) ?? null,
     [recur, customRrule, date, allDay, startTime],
   )
 
@@ -962,18 +965,22 @@ function EventEditor({ mode, event, initialDate, initialEnd, initialDraft, calen
         startsAt = `${date}T00:00:00.000Z`
         endsAt   = `${endDate || date}T23:59:59.000Z`
       } else {
-        startsAt = new Date(`${date}T${startTime}:00`).toISOString()
+        const startIso = safeISO(localDateTime(date, startTime))
+        if (!startIso) throw new Error(t('invalid_time', { defaultValue: 'Invalid start time' }))
+        startsAt = startIso
         // An end time before the start time on the SAME day means the evening
         // ran past midnight - 22:00–01:00 is a three-hour event, not a negative
         // one. A later end DATE was chosen deliberately and is left alone.
         const ed = (endDate || date) === date && endTime < startTime
           ? toISODate(addDays(new Date(`${date}T00:00:00`), 1))
           : (endDate || date)
-        endsAt   = new Date(`${ed}T${endTime}:00`).toISOString()
+        const endIso = safeISO(localDateTime(ed, endTime))
+        if (!endIso) throw new Error(t('invalid_time', { defaultValue: 'Invalid end time' }))
+        endsAt = endIso
       }
       const calColor = calendars.find(c => c.id === calId)?.color
       const tz       = calendars.find(c => c.id === calId)?.timezone
-      const start    = new Date(`${date}T${allDay ? '00:00' : startTime}:00`)
+      const start    = localDateTime(date, allDay ? '00:00' : startTime) ?? new Date()
       // Effective RRULE per the choice: preset, custom, or none.
       const effectiveRrule = recur === 'custom' ? (customRrule ?? undefined) : buildRrule(recur, start) ?? undefined
       // The call's room was created before this event existed - a link has to

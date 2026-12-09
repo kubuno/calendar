@@ -37,6 +37,7 @@ import {
   Bell, Globe, Lock, Share2, Check, Mail, Trash2, MoreVertical,
   Copy, Tag, Link2, Printer, User as UserIcon,
 } from 'lucide-react'
+import { normalizeTime } from './slotTime'
 import { MEETING_LINK_RE } from './calendarUtils'
 import { AnchoredPopover, Button, DatePicker, Dropdown, Input, RichText, MenuDropdown, type MenuItem, type MenuDropdownPos } from '@ui'
 import { SlotRegistry, useAuthStore, useModulesStore, formatDate, toDate } from '@kubuno/sdk'
@@ -406,14 +407,18 @@ export function EventCard({
               {showTime ? (
                 <span className="flex items-center gap-1">
                   <DatePicker mode="time" value={hhmm(from)} onChange={v => {
-                    if (!v) return
-                    const [h, m] = v.split(':').map(Number)
+                    // Ignore cleared or malformed times: an Invalid Date would crash the render.
+                    const nt = normalizeTime(v)
+                    if (!nt) return
+                    const [h, m] = nt.split(':').map(Number)
                     const d = new Date(from); d.setHours(h, m, 0, 0); setFrom(d); setDayLong(false)
                   }} />
                   <span className="text-text-tertiary">–</span>
                   <DatePicker mode="time" value={hhmm(to)} onChange={v => {
-                    if (!v) return
-                    const [h, m] = v.split(':').map(Number)
+                    // Ignore cleared or malformed times: an Invalid Date would crash the render.
+                    const nt = normalizeTime(v)
+                    if (!nt) return
+                    const [h, m] = nt.split(':').map(Number)
                     const d = new Date(to); d.setHours(h, m, 0, 0); setTo(d); setDayLong(false)
                   }} />
                 </span>
