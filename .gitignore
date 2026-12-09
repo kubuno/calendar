@@ -53,3 +53,6 @@ node_modules
 
 # Visual Studio per-machine state
 .vs/
+
+# Visual Studio intermediates of the desktop apps
+/desktop/**/obj/

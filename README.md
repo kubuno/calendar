@@ -67,7 +67,7 @@ core (kubuno/core)  ──proxy──►  kubuno-calendar (this repo, :3102)
 - **Server** - `server/`: Axum + SQLx through the shared `kubuno-db` layer - PostgreSQL (schema `calendar`), MySQL/MariaDB or SQLite; migrations in `server/migrations/`.
 - **Web** - `web/`: a React bundle built to `entry.js`, consuming `@kubuno/sdk`, `@kubuno/ui` and `@kubuno/drive` from npm (provided by the host at runtime via the import map).
 - **Shared engine** - `common/core` (`Kubuno.Calendar.Core`): the Rust calendar engine shared by every client.
-- **Desktop** - `desktop/`: the native Windows client (`desktop/common` is the portable app, `desktop/windows` the Win32 entry point; see [Desktop app](#desktop-app)).
+- **Desktop** - `desktop/`: the native clients (`desktop/common` is the portable app, `desktop/windows` the Win32 app, `desktop/linux` and `desktop/macos` the text-interface entry points; see [Desktop app](#desktop-app)).
 - **Mobile** - `mobile/`: reserved for the mobile apps; nothing is ported yet (see `mobile/README.md`).
 
 ## Install
@@ -107,10 +107,16 @@ bash build_kbpkg.sh                         # → dist/calendar-<version>-<os>-<
 
 ### Desktop app
 
-The native client, **Kubuno Calendar for Windows** (`kubuno-calendar.exe`), is a Cargo workspace of its own in `desktop/`, independent of the server's. It is built on the Kubuno desktop framework (the `desktop/` folder of [`kubuno/core`](https://github.com/kubuno/core), taken by git tag and linked statically) and paints with the framework's portable raster renderer by default (`KUBUNO_RENDERER=d2d` selects Direct2D). `desktop/common` holds the portable app and `desktop/windows` the Windows window and entry point; there are no Linux or macOS desktop folders yet.
+The native client is a Cargo workspace of its own in `desktop/`, independent of the server's. It is built on the Kubuno desktop framework (the `desktop/` folder of [`kubuno/core`](https://github.com/kubuno/core), taken by git tag and linked statically).
 
-```powershell
-cd desktop; cargo build --release -p kubuno-calendar   # → targeteleasekubuno-calendar.exe
+- `desktop/common` holds the portable app: launch options, view state, sample data, platform extension points and a text interface.
+- `desktop/windows` is **Kubuno Calendar for Windows** (`kubuno-calendar.exe`), a Win32 window painted with the framework's portable raster renderer by default (`KUBUNO_RENDERER=d2d` selects Direct2D).
+- `desktop/linux` and `desktop/macos` are thin entry points (`kubuno-calendar-desktop`) that run the common app with its text interface: the month grid and an agenda of the coming days, from the offline sample (`--sample`) or from a calendar of the server (`--doc <calendar-id>`, through the desktop shell's token broker). A native window for these systems is not written yet.
+
+```sh
+cd desktop
+cargo build --release -p kubuno-calendar                    # Windows: target/release/kubuno-calendar.exe
+cargo run -p kubuno-calendar-desktop-linux -- --sample      # Linux (use -macos on macOS)
 ```
 
 ### Visual Studio

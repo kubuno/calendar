@@ -9,6 +9,10 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ## [Unreleased]
 
+### Added
+
+- Desktop: Linux and macOS apps (`kubuno-calendar-desktop`), thin entry points running the portable app with its text interface. It prints the month grid and an agenda of the coming days (`--days N`) from the offline sample (`--sample`) or from a calendar of the server (`--doc <calendar-id>`, through the desktop shell's token broker). Both are listed in `Kubuno.Calendar.slnx`.
+
 ### Fixed
 
 - The Windows desktop app opened with `--sample` showed no events: the sample dataset was pinned to October 2026, so it is now shifted next to the date the app opens on (today, or `--date`).
