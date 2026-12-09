@@ -1,0 +1,23 @@
+[package]
+name        = "kubuno-calendar-desktop-ui"
+description = "Kubuno Calendar's window, portable: the .kbview views and their code-behind, the custom-drawn controls (month grid, time grid, agenda, year grid...) and the resources, over the Kubuno desktop framework. Linked by the Windows, Linux and macOS entry points; Windows adds only its splash screen, clock and manifest."
+version.workspace    = true
+edition.workspace    = true
+license.workspace    = true
+repository.workspace = true
+
+# The library holds everything the Visual Studio designer must link to render the views: the main form
+# (`CalendarWindow`) and the custom controls. It contains no Win32 code: the painting, the input and the window
+# come from the framework (Direct2D on Windows by default, the portable renderer and platform layer elsewhere).
+[lib]
+name = "kubuno_calendar_desktop_ui"
+path = "src/lib.rs"
+
+[dependencies]
+# The portable app: launch options, view state, sample data, platform extension points.
+kubuno-calendar-desktop-common.workspace = true
+# The calendar engine (common/core).
+kubuno-calendar-core.workspace = true
+# The Kubuno desktop programming model (Application::run, #[kubuno_desktop::view], custom controls, resources).
+# Written `= { workspace = true }`: the views macros read this manifest to find the facade.
+kubuno-desktop = { workspace = true }

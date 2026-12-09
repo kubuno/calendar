@@ -15,6 +15,7 @@
 resolver = "2"
 members  = [
     "common/kubuno-calendar-desktop-common",
+    "common/kubuno-calendar-desktop-ui",
     "windows/kubuno-calendar",
     "linux/kubuno-calendar-desktop-linux",
     "macos/kubuno-calendar-desktop-macos",
@@ -31,6 +32,8 @@ repository = "https://github.com/kubuno/calendar"
 kubuno-calendar-core           = { path = "../common/core" }
 # The portable app: launch options, view state, sample data, platform extension points.
 kubuno-calendar-desktop-common = { path = "common/kubuno-calendar-desktop-common" }
+# The portable window: the .kbview views, the controls and the resources, run by every OS entry point.
+kubuno-calendar-desktop-ui     = { path = "common/kubuno-calendar-desktop-ui" }
 
 # One tag of the core repository pins every framework crate (core desktop/README.md, "Versions and tags").
 # Bump them together.

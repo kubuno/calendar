@@ -8,8 +8,8 @@
 //! | Extension point | Portable default | Windows override (`desktop/windows`) |
 //! |---|---|---|
 //! | [`LaunchRules`] | `--sample` asks for the offline sample | also a Debug build under a debugger without `--live` |
-//! | [`Clock`] | UTC from the system time (no zone database in the portable crates) | the local date, time and zone offset |
-//! | [`UiHost`] | the month as text ([`crate::app::TextUi`]) | the Win32 window |
+//! | [`Clock`] | UTC from the system time (no zone database in the portable crates) | the local date, time and zone offset (Linux and macOS: `UnixLocalClock`, `localtime_r`) |
+//! | [`UiHost`] | the month as text ([`crate::app::TextUi`]) | the calendar window (`desktop/common/kubuno-calendar-desktop-ui`, the framework host; with a splash screen on Windows) |
 
 use std::sync::OnceLock;
 
@@ -58,6 +58,43 @@ pub struct Portable;
 impl LaunchRules for Portable {}
 impl Clock for Portable {}
 
+/// The local clock on Unix systems (Linux, macOS): the local date and the zone offset from `localtime_r`, the
+/// counterpart of the Windows `GetLocalTime` override. Falls back to UTC if the C library cannot convert.
+#[cfg(unix)]
+#[derive(Debug, Default, Clone, Copy)]
+pub struct UnixLocalClock;
+
+#[cfg(unix)]
+impl UnixLocalClock {
+    /// The broken-down local time of now: (date, minutes east of UTC).
+    fn local(&self) -> Option<(Date, i32)> {
+        let secs: libc::time_t = now_ms().div_euclid(1_000) as libc::time_t;
+        // SAFETY: `localtime_r` writes only into the zeroed `tm` we own and reads `secs` by reference; it is
+        // the re-entrant variant, safe to call from any thread.
+        let tm = unsafe {
+            let mut tm: libc::tm = std::mem::zeroed();
+            if libc::localtime_r(&secs, &mut tm).is_null() {
+                return None;
+            }
+            tm
+        };
+        let date = Date::new(tm.tm_year + 1900, (tm.tm_mon + 1) as u32, tm.tm_mday as u32)?;
+        Some((date, (tm.tm_gmtoff / 60) as i32))
+    }
+}
+
+#[cfg(unix)]
+impl Clock for UnixLocalClock {
+    fn today(&self) -> Date {
+        self.local().map(|(d, _)| d).unwrap_or_else(|| Portable.today())
+    }
+
+    fn utc_offset_minutes(&self) -> i32 {
+        self.local().map(|(_, o)| o).unwrap_or(0)
+    }
+}
+
+
 /// The extension points an entry point registers: the portable defaults, with what its OS overrides.
 pub struct Platform {
     /// The system's name, for the logs (`windows`, `linux`, `macos`, `portable`).
@@ -70,6 +107,14 @@ impl Platform {
     /// Every extension point at its portable default.
     pub fn portable() -> Platform {
         Platform { name: "portable", launch: Box::new(Portable), clock: Box::new(Portable) }
+    }
+}
+
+impl Platform {
+    /// The portable defaults with the OS local clock: what the Linux and macOS entry points register.
+    #[cfg(unix)]
+    pub fn unix(name: &'static str) -> Platform {
+        Platform { name, launch: Box::new(Portable), clock: Box::new(UnixLocalClock) }
     }
 }
 

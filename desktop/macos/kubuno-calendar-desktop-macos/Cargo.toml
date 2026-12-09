@@ -1,6 +1,6 @@
 [package]
 name        = "kubuno-calendar-desktop-macos"
-description = "Kubuno Calendar for macOS: the entry point running the app of desktop/common with the portable platform (no macOS-specific override yet)"
+description = "Kubuno Calendar for macOS: the entry point running the app of desktop/common with its real window (kubuno-calendar-desktop-ui, on the framework platform host), or the text UI with --text"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -14,3 +14,5 @@ path = "src/main.rs"
 [dependencies]
 # The portable app: launch options, view state, sample data, platform extension points.
 kubuno-calendar-desktop-common.workspace = true
+# The calendar window (views, controls, resources), the same code as on Windows.
+kubuno-calendar-desktop-ui.workspace = true

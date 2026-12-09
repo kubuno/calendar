@@ -1492,7 +1492,7 @@ dependencies = [
  "embed-manifest",
  "kubuno-calendar-core",
  "kubuno-calendar-desktop-common",
- "kubuno-desktop",
+ "kubuno-calendar-desktop-ui",
  "windows",
 ]
 
@@ -1510,6 +1510,7 @@ version = "0.1.0"
 dependencies = [
  "kubuno-calendar-core",
  "kubuno-desktop-sync",
+ "libc",
  "serde",
  "serde_json",
  "tracing",
@@ -1520,6 +1521,7 @@ name = "kubuno-calendar-desktop-linux"
 version = "0.1.0"
 dependencies = [
  "kubuno-calendar-desktop-common",
+ "kubuno-calendar-desktop-ui",
 ]
 
 [[package]]
@@ -1527,6 +1529,16 @@ name = "kubuno-calendar-desktop-macos"
 version = "0.1.0"
 dependencies = [
  "kubuno-calendar-desktop-common",
+ "kubuno-calendar-desktop-ui",
+]
+
+[[package]]
+name = "kubuno-calendar-desktop-ui"
+version = "0.1.0"
+dependencies = [
+ "kubuno-calendar-core",
+ "kubuno-calendar-desktop-common",
+ "kubuno-desktop",
 ]
 
 [[package]]

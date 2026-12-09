@@ -5,7 +5,7 @@
 //! calls [`run`].
 //!
 //! `kubuno-calendar [--dark] [--culture fr|en] [--view month|week|day|year|schedule] [--date yyyy-mm-dd]
-//!  [--days N] [--sample | --doc <calendar-id>]`
+//!  [--days N] [--text] [--no-splash] [--sample | --doc <calendar-id>]`
 //!
 //! Without `--doc` the app renders the offline sample dataset (`crate::sample`); with `--doc <calendar-id>` the
 //! portable text UI reads that calendar from the account's server through the shell's token broker.
@@ -34,6 +34,8 @@ pub struct Options {
     pub doc: Option<String>,
     /// `--days N`: how many days the text agenda lists from the anchor date (else 14).
     pub days: Option<i64>,
+    /// `--text`: the plain-text UI instead of the window (Linux and macOS entry points).
+    pub text: bool,
     /// Render the offline sample dataset (the default when no `--doc` is given).
     pub sample: bool,
 }
@@ -58,6 +60,7 @@ impl Options {
                 "--doc" => options.doc = args.next(),
                 "--days" => options.days = args.next().and_then(|d| d.parse().ok()),
                 "--sample" => options.sample = true,
+                "--text" => options.text = true,
                 // Handled by the framework splash screen itself (reads the process arguments).
                 "--no-splash" => {}
                 _ => {}
@@ -110,6 +113,33 @@ pub fn run(platform: Platform, ui: &dyn UiHost) -> i32 {
         crate::live::install_broker();
     }
     ui.run(&options)
+}
+
+/// The user interface of the Linux and macOS entry points: the calendar window `W`, or the text UI with `--text`
+/// and when no display server is reachable (a headless shell), so the app always shows something.
+#[derive(Debug, Default, Clone, Copy)]
+pub struct WindowOrText<W>(pub W);
+
+impl<W: UiHost> UiHost for WindowOrText<W> {
+    fn run(&self, options: &Options) -> i32 {
+        if options.text {
+            return TextUi.run(options);
+        }
+        if !display_available() {
+            eprintln!("{PROGRAM}: no display server found (DISPLAY / WAYLAND_DISPLAY): showing the text UI (--text)");
+            return TextUi.run(options);
+        }
+        self.0.run(options)
+    }
+}
+
+/// Whether a window can be opened: always on macOS and Windows (the window server is the system); on the other
+/// Unix systems an X11 or Wayland display must be named in the environment.
+fn display_available() -> bool {
+    if cfg!(any(target_os = "macos", windows)) {
+        return true;
+    }
+    ["DISPLAY", "WAYLAND_DISPLAY"].iter().any(|v| std::env::var_os(v).is_some_and(|s| !s.is_empty()))
 }
 
 /// The portable user interface: the current view as text. What the app shows on a system without a native
