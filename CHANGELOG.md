@@ -21,6 +21,8 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Fixed
 
+- Desktop month view: the "+N" overflow label of a busy day no longer lands on the next week's date number; fewer chips are shown when the cell is short so the label stays inside its cell.
+
 - The Windows desktop app opened with `--sample` showed no events: the sample dataset was pinned to October 2026, so it is now shifted next to the date the app opens on (today, or `--date`).
 - Editing an event and changing its end (or start) time no longer blanks the screen with "Invalid time value"; unparseable times are ignored or reported as a validation error instead of crashing the editor (GitHub issue #1).
 

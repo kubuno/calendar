@@ -33,6 +33,8 @@ const BANNER_TOP: f32 = 34.0; // MonthView.tsx:115
 const BANNER_BAR_H: f32 = 18.0;
 const BANNER_ROW_H: f32 = 20.0;
 const CHIP_H: f32 = 18.0;
+/// The height of the "+N more" label line under the last chip.
+const MORE_H: f32 = 14.0;
 const CHIP_STEP: f32 = 20.0; // chip + space-y-0.5 (2)
 
 #[derive(kubuno_desktop::views::component::Component, Default)]
@@ -164,14 +166,20 @@ impl Control for MonthGrid {
                 let x = b.left + col as f32 * cw;
                 let chips = timed_events_for_day(&events, day, offset);
                 let mut y = chips_top;
-                for ev in chips.iter().take(MONTH_MAX_CHIPS) {
+                // How many chips the cell can hold: all of them when they fit, else fewer so the "+N" label (one
+                // MORE_H line) stays inside the cell instead of landing on the next week's date number.
+                let cell_bottom = week_top + week_h - 2.0;
+                let fits = |room: f32| (room / CHIP_STEP).floor().max(0.0) as usize;
+                let all = MONTH_MAX_CHIPS.min(fits(cell_bottom - chips_top));
+                let shown = if chips.len() <= all { chips.len() } else { MONTH_MAX_CHIPS.min(fits(cell_bottom - chips_top - MORE_H)) };
+                for ev in chips.iter().take(shown) {
                     let rect = Rect::new(x + 4.0, y, x + cw - 4.0, y + CHIP_H);
                     self.hits.push((rel(rect), ev.event_id.clone()));
                     draw_event_pill(g, rect, ev.color.as_deref().unwrap_or("#1a73e8"), Some(&hhmm(ev, offset)), &ev.title, &f_time, &f_title, false, false);
                     y += CHIP_STEP;
                 }
-                if chips.len() > MONTH_MAX_CHIPS {
-                    g.draw_string(&format!("+{}", chips.len() - MONTH_MAX_CHIPS), &f_more, Brush::solid(th.text_tertiary), Rect::new(x + 8.0, y, x + cw, y + 14.0), &fmt(StringAlignment::Near));
+                if chips.len() > shown {
+                    g.draw_string(&format!("+{}", chips.len() - shown), &f_more, Brush::solid(th.text_tertiary), Rect::new(x + 8.0, y, x + cw, y + MORE_H), &fmt(StringAlignment::Near));
                 }
             }
         }
