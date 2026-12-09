@@ -1,4 +1,4 @@
-<Project Sdk="Kubuno.Rust.Sdk/1.1.1">
+<Project Sdk="Kubuno.Rust.Sdk/1.1.2">
 
   <!-- The portable layer of the native desktop Calendar app (launch options, view state, sample data,
        platform extension points). This file is yours: edit it freely. -->

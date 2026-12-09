@@ -1,4 +1,4 @@
-<Project Sdk="Kubuno.Rust.Sdk/1.1.1">
+<Project Sdk="Kubuno.Rust.Sdk/1.1.2">
 
   <!-- The native desktop Calendar app for Windows (kubuno-calendar.exe): the Win32 window and its .kbview
        views, opened in the Visual Studio designer. This file is yours: edit it freely. -->

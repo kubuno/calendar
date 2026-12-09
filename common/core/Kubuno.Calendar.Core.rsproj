@@ -1,4 +1,4 @@
-<Project Sdk="Kubuno.Rust.Sdk/1.1.1">
+<Project Sdk="Kubuno.Rust.Sdk/1.1.2">
 
   <!-- The shared core of every Calendar client (common/core): kubuno-calendar-core, sans-IO - the calendar model,
        civil date and wall-clock math, the month grid, the day/week layout, RRULE and the moon phase. This file is

@@ -23,6 +23,7 @@ number at release time, and CI publishes that section as the GitHub Release note
 - The Windows desktop app now shows the Kubuno splash screen at startup, with progress steps in the UI language (`--no-splash` or `KUBUNO_NO_SPLASH=1` turn it off).
 
 ### Changed
+- Rust projects now build with `Kubuno.Rust.Sdk` 1.1.2, which fixes the workspace build arguments being passed to cargo as a single argument.
 - Desktop app built on kubuno-desktop 0.1.10-alpha: the ribbon's inline galleries now shrink before groups fold, and colour glyphs are drawn by the shared renderer. The splash screen is centred on the screen.
 
 - **Desktop framework updated to `desktop-v0.1.7-alpha`, the portable framework.** No behaviour change for the Calendar desktop app.
