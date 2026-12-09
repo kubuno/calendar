@@ -468,4 +468,6 @@ export const fr = {
   quick_set_time: "Préciser l’heure",
   quick_more_options: "Autres options",
   untitled: "(Sans titre)",
+  invalid_start_time: "Heure de début invalide",
+  invalid_end_time: "Heure de fin invalide",
 }

@@ -966,7 +966,7 @@ function EventEditor({ mode, event, initialDate, initialEnd, initialDraft, calen
         endsAt   = `${endDate || date}T23:59:59.000Z`
       } else {
         const startIso = safeISO(localDateTime(date, startTime))
-        if (!startIso) throw new Error(t('invalid_time', { defaultValue: 'Invalid start time' }))
+        if (!startIso) throw new Error(t('invalid_start_time'))
         startsAt = startIso
         // An end time before the start time on the SAME day means the evening
         // ran past midnight - 22:00–01:00 is a three-hour event, not a negative
@@ -975,7 +975,7 @@ function EventEditor({ mode, event, initialDate, initialEnd, initialDraft, calen
           ? toISODate(addDays(new Date(`${date}T00:00:00`), 1))
           : (endDate || date)
         const endIso = safeISO(localDateTime(ed, endTime))
-        if (!endIso) throw new Error(t('invalid_time', { defaultValue: 'Invalid end time' }))
+        if (!endIso) throw new Error(t('invalid_end_time'))
         endsAt = endIso
       }
       const calColor = calendars.find(c => c.id === calId)?.color

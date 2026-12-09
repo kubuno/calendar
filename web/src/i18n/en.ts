@@ -472,4 +472,6 @@ export const en = {
   appt_section: "Booking pages",
   appt_empty: "No schedules",
   appt_untitled: "Untitled",
+  invalid_start_time: "Invalid start time",
+  invalid_end_time: "Invalid end time",
 }
