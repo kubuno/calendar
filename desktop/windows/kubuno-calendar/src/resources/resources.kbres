@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Resources Version="1">
   <String Name="app_title">Kubuno Calendar</String>
+  <String Name="splash_loading_events">Loading events...</String>
+  <String Name="splash_building_window">Building the window...</String>
   <String Name="today">Today</String>
   <String Name="prev">Previous</String>
   <String Name="next">Next</String>

@@ -2,7 +2,7 @@
 //! Windows platform registered and the Win32 window as its user interface.
 //!
 //! `kubuno-calendar [--dark] [--culture fr|en] [--view month|week|day|year|schedule] [--date yyyy-mm-dd]
-//!  [--sample | --live]`
+//!  [--no-splash] [--sample | --live]`
 
 // A GUI application: no console window, in Debug too.
 #![windows_subsystem = "windows"]

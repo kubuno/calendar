@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Resources Version="1">
   <String Name="app_title">Kubuno Agenda</String>
+  <String Name="splash_loading_events">Chargement des événements…</String>
+  <String Name="splash_building_window">Construction de la fenêtre…</String>
   <String Name="today">Aujourd'hui</String>
   <String Name="prev">Précédent</String>
   <String Name="next">Suivant</String>

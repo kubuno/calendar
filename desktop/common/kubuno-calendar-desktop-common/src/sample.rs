@@ -1,9 +1,10 @@
 //! An offline sample dataset, so the app (and the captures/tests) can render a full month without a server.
-//! The events sit in October 2026 and exercise the month grid: single timed events, overlapping events, a
+//! The base events sit in October 2026 ([`events_around`] moves them near any date) and exercise the month grid: single timed events, overlapping events, a
 //! one-day all-day event and a multi-day banner that crosses a week boundary.
 
 use std::collections::BTreeMap;
 
+use kubuno_calendar_core::date::Date;
 use kubuno_calendar_core::model::{Calendar, EventInstance};
 
 /// Two sample calendars (`cal_type = personal`).
@@ -85,6 +86,31 @@ pub fn events() -> Vec<EventInstance> {
     ]
 }
 
+/// Shifts the date part of a `YYYY-MM-DDT...` instant by `days`; anything unparsable is left untouched.
+fn shift_instant(s: &str, days: i64) -> String {
+    match s.get(..10).and_then(Date::parse) {
+        Some(d) => format!("{}{}", d.add_days(days).iso(), &s[10..]),
+        None => s.to_string(),
+    }
+}
+
+/// The sample events moved (by whole weeks, so the weekday layout is kept) so that the busiest day of the
+/// dataset (Wednesday 2026-10-14) falls in the week of `anchor`. The fixed October dates would otherwise
+/// leave the month view empty whenever the app opens on any other month.
+pub fn events_around(anchor: Date) -> Vec<EventInstance> {
+    let pivot = Date { year: 2026, month: 10, day: 14 };
+    let weeks = (anchor.days_since(pivot) as f64 / 7.0).round() as i64;
+    let shift = weeks * 7;
+    events()
+        .into_iter()
+        .map(|mut e| {
+            e.starts_at = shift_instant(&e.starts_at, shift);
+            e.ends_at = shift_instant(&e.ends_at, shift);
+            e
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -95,5 +121,23 @@ mod tests {
         let evs = events();
         assert!(evs.iter().any(|e| e.all_day));
         assert!(evs.iter().filter(|e| !e.all_day).count() >= 5);
+    }
+
+    #[test]
+    fn events_follow_the_anchor_month() {
+        let anchor = Date::new(2026, 12, 9).expect("d");
+        let evs = events_around(anchor);
+        assert_eq!(evs.len(), events().len());
+        // Every event lands in the anchor's month, and the weekday of each one is unchanged.
+        for (moved, orig) in evs.iter().zip(events()) {
+            let d = Date::parse(&moved.starts_at[..10]).expect("moved date");
+            assert_eq!((d.year, d.month), (2026, 12), "{}", moved.title);
+            let o = Date::parse(&orig.starts_at[..10]).expect("orig date");
+            assert_eq!(d.weekday_mon0(), o.weekday_mon0());
+            assert_eq!(&moved.starts_at[10..], &orig.starts_at[10..]);
+        }
+        // Anchored on the base date itself nothing moves.
+        let base = events_around(Date::new(2026, 10, 14).expect("d"));
+        assert_eq!(base[0].starts_at, events()[0].starts_at);
     }
 }

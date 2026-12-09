@@ -55,6 +55,8 @@ impl Options {
                 "--date" => options.date = args.next(),
                 "--doc" => options.doc = args.next(),
                 "--sample" => options.sample = true,
+                // Handled by the framework splash screen itself (reads the process arguments).
+                "--no-splash" => {}
                 _ => {}
             }
         }
@@ -81,9 +83,9 @@ impl Options {
         v
     }
 
-    /// The dataset to show. Live loading is a later increment, so this is the sample for now.
+    /// The dataset to show. Live loading is a later increment, so this is the sample for now, moved next to the date the app opens on (today unless `--date`).
     pub fn dataset(&self) -> (Vec<Calendar>, Vec<EventInstance>) {
-        (crate::sample::calendars(), crate::sample::events())
+        (crate::sample::calendars(), crate::sample::events_around(self.initial_state().current))
     }
 }
 

@@ -11,11 +11,16 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Fixed
 
+- The Windows desktop app opened with `--sample` showed no events: the sample dataset was pinned to October 2026, so it is now shifted next to the date the app opens on (today, or `--date`).
 - Editing an event and changing its end (or start) time no longer blanks the screen with "Invalid time value"; unparseable times are ignored or reported as a validation error instead of crashing the editor (GitHub issue #1).
 
 - **Desktop: French period titles no longer title-cased.** The toolbar now reads "Semaine du 7 décembre 2026" and "Lundi 7 décembre 2026" instead of "Semaine Du 7 Décembre 2026"; English titles are unchanged.
 
 - **Desktop: labels no longer truncated with "…" in the toolbar and sidebar.** The "Today" button, the previous/next arrows, "Add a location" and "New booking page" are now wide enough in French and English, and the empty booking list is shown in the UI language ("Aucun planning") when running offline.
+
+### Added
+
+- The Windows desktop app now shows the Kubuno splash screen at startup, with progress steps in the UI language (`--no-splash` or `KUBUNO_NO_SPLASH=1` turn it off).
 
 ### Changed
 - Desktop app built on kubuno-desktop 0.1.10-alpha: the ribbon's inline galleries now shrink before groups fold, and colour glyphs are drawn by the shared renderer. The splash screen is centred on the screen.
@@ -34,6 +39,7 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Fixed
 
+- The Windows desktop app opened with `--sample` showed no events: the sample dataset was pinned to October 2026, so it is now shifted next to the date the app opens on (today, or `--date`).
 - **The Visual Studio solution shows the shared calendar engine and mirrors the folders on disk.**
   `Kubuno.Calendar.slnx` now lists `common/core` (`kubuno-calendar-core`, the engine the server and the desktop app
   share) as the project `Kubuno.Calendar.Core` under a **Common** folder, so it can be opened, built and tested from
@@ -270,6 +276,7 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Fixed
 
+- The Windows desktop app opened with `--sample` showed no events: the sample dataset was pinned to October 2026, so it is now shifted next to the date the app opens on (today, or `--date`).
 - **Database migrations keep the same checksum on every OS.** The repository now
   pins line endings to LF (`.gitattributes`), so a checkout on Windows no longer
   turns SQL migrations, scripts, manifests or sources into CRLF. A database
@@ -311,6 +318,7 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Fixed
 
+- The Windows desktop app opened with `--sample` showed no events: the sample dataset was pinned to October 2026, so it is now shifted next to the date the app opens on (today, or `--date`).
 - **A description written with formatting or a mention is readable again on the
   event card.** The card edited it in a plain box while the full form used the
   rich editor, so a description that had been through the full form came back to
@@ -442,6 +450,7 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Fixed
 
+- The Windows desktop app opened with `--sample` showed no events: the sample dataset was pinned to October 2026, so it is now shifted next to the date the app opens on (today, or `--date`).
 - **A day's entries are listed in the order of the day.** The grid draws four
   things - your events, booking-page availability, public holidays and the block
   you are dragging - and they were simply appended one list after another. Each
@@ -622,6 +631,7 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Fixed
 
+- The Windows desktop app opened with `--sample` showed no events: the sample dataset was pinned to October 2026, so it is now shifted next to the date the app opens on (today, or `--date`).
 - **Moving a meeting now asks its rooms again.** A room that had agreed to
   Tuesday at ten stayed marked as accepting after the meeting was moved to
   Wednesday at three - so two meetings could quietly own the same room. Every
@@ -712,6 +722,7 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Fixed
 
+- The Windows desktop app opened with `--sample` showed no events: the sample dataset was pinned to October 2026, so it is now shifted next to the date the app opens on (today, or `--date`).
 - **Stale RSVP replies no longer overwrite a fresher answer.** A reply that
   answers an out-of-date invitation (one superseded by a later change to the
   meeting) is ignored.
@@ -746,6 +757,7 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Fixed
 
+- The Windows desktop app opened with `--sample` showed no events: the sample dataset was pinned to October 2026, so it is now shifted next to the date the app opens on (today, or `--date`).
 
 - **A withdrawn dependency is no longer used.** A crate deep in the tree
   (`spin` 0.9.8, pulled in through the HTTP stack) was yanked by its authors.
@@ -777,6 +789,7 @@ number at release time, and CI publishes that section as the GitHub Release note
   Debian-like systems.
 ### Fixed
 
+- The Windows desktop app opened with `--sample` showed no events: the sample dataset was pinned to October 2026, so it is now shifted next to the date the app opens on (today, or `--date`).
 - **A built package could be thrown away instead of published.** The job that
   attaches a package to the release waited ten minutes for another workflow to
   create that release, then gave up with "release never appeared - build.yml
