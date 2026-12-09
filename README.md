@@ -66,7 +66,9 @@ core (kubuno/core)  ──proxy──►  kubuno-calendar (this repo, :3102)
 
 - **Server** - `server/`: Axum + SQLx through the shared `kubuno-db` layer - PostgreSQL (schema `calendar`), MySQL/MariaDB or SQLite; migrations in `server/migrations/`.
 - **Web** - `web/`: a React bundle built to `entry.js`, consuming `@kubuno/sdk`, `@kubuno/ui` and `@kubuno/drive` from npm (provided by the host at runtime via the import map).
-- **Mobile** - `mobile/`: reserved for the mobile apps (see `mobile/README.md`).
+- **Shared engine** - `common/core` (`Kubuno.Calendar.Core`): the Rust calendar engine shared by every client.
+- **Desktop** - `desktop/`: the native Windows client (`desktop/common` is the portable app, `desktop/windows` the Win32 entry point; see [Desktop app](#desktop-app)).
+- **Mobile** - `mobile/`: reserved for the mobile apps; nothing is ported yet (see `mobile/README.md`).
 
 ## Install
 
@@ -102,6 +104,18 @@ bash build_kbpkg.sh                         # → dist/calendar-<version>-<os>-<
 > Shared dependencies come from Kubuno - no `kubuno/core` checkout required:
 > - **Rust** - shared crates via tagged git dependencies on `kubuno/core`.
 > - **Frontend** - `@kubuno/sdk`, `@kubuno/ui`, `@kubuno/drive` from the `@kubuno` npm scope. They are `external` at runtime (the host provides the singletons via its import map); the npm packages supply the build-time type surface.
+
+### Desktop app
+
+The native client, **Kubuno Calendar for Windows** (`kubuno-calendar.exe`), is a Cargo workspace of its own in `desktop/`, independent of the server's. It is built on the Kubuno desktop framework (the `desktop/` folder of [`kubuno/core`](https://github.com/kubuno/core), taken by git tag and linked statically) and paints with the framework's portable raster renderer by default (`KUBUNO_RENDERER=d2d` selects Direct2D). `desktop/common` holds the portable app and `desktop/windows` the Windows window and entry point; there are no Linux or macOS desktop folders yet.
+
+```powershell
+cd desktop; cargo build --release -p kubuno-calendar   # → targeteleasekubuno-calendar.exe
+```
+
+### Visual Studio
+
+`Kubuno.Calendar.slnx` opens the whole repository in Visual Studio Community: the engine, the server (`.rsproj`, built through the Kubuno Rust SDK), the web bundle (`.esproj`) and the desktop projects. The Kubuno Visual Studio extension lives in the `vskubuno` repository.
 
 ## Configuration
 
