@@ -1516,6 +1516,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "kubuno-calendar-desktop-linux"
+version = "0.1.0"
+dependencies = [
+ "kubuno-calendar-desktop-common",
+]
+
+[[package]]
+name = "kubuno-calendar-desktop-macos"
+version = "0.1.0"
+dependencies = [
+ "kubuno-calendar-desktop-common",
+]
+
+[[package]]
 name = "kubuno-desktop"
 version = "0.1.10-alpha"
 source = "git+https://github.com/kubuno/core?tag=desktop-v0.1.10-alpha#00e62ea1a2a1fcf8b87885e4fcb03c422410593f"

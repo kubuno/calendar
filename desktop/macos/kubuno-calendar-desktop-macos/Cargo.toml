@@ -1,0 +1,16 @@
+[package]
+name        = "kubuno-calendar-desktop-macos"
+description = "Kubuno Calendar for macOS: the entry point running the app of desktop/common with the portable platform (no macOS-specific override yet)"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+# The Linux/macOS binaries share a name distinct from the Windows `kubuno-calendar`, so `--bin kubuno-calendar`
+# stays unambiguous (the Windows exe) and VS/CI build each one per package, like Drive's `kubuno-drive-desktop`.
+[[bin]]
+name = "kubuno-calendar-desktop"
+path = "src/main.rs"
+
+[dependencies]
+# The portable app: launch options, view state, sample data, platform extension points.
+kubuno-calendar-desktop-common.workspace = true

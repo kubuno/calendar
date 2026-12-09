@@ -6,7 +6,7 @@
 #             live session) is added in a later increment; Increment A renders from a seeded/fixture dataset.
 #   windows/  only what Windows does differently: the Win32 window painted with Direct2D (the .kbview views,
 #             the toolbar and the month grid) and the `kubuno-calendar.exe` entry point that registers it.
-#   linux/, macos/  thin entry points (later).
+#   linux/, macos/  thin entry points running the common app with the portable defaults and its text UI.
 #
 # The calendar engine is the module's shared core (../common/core, kubuno-calendar-core). The Kubuno desktop
 # framework (kubuno-desktop and the layers it re-exports) comes from the core repository by git tag, never by
@@ -16,6 +16,8 @@ resolver = "2"
 members  = [
     "common/kubuno-calendar-desktop-common",
     "windows/kubuno-calendar",
+    "linux/kubuno-calendar-desktop-linux",
+    "macos/kubuno-calendar-desktop-macos",
 ]
 
 [workspace.package]
