@@ -18,7 +18,7 @@ number at release time, and CI publishes that section as the GitHub Release note
 - **Desktop: labels no longer truncated with "…" in the toolbar and sidebar.** The "Today" button, the previous/next arrows, "Add a location" and "New booking page" are now wide enough in French and English, and the empty booking list is shown in the UI language ("Aucun planning") when running offline.
 
 ### Changed
-- Desktop app built on kubuno-desktop 0.1.9-alpha: the ribbon's inline galleries now shrink before groups fold, and colour glyphs are drawn by the shared renderer.
+- Desktop app built on kubuno-desktop 0.1.10-alpha: the ribbon's inline galleries now shrink before groups fold, and colour glyphs are drawn by the shared renderer. The splash screen is centred on the screen.
 
 - **Desktop framework updated to `desktop-v0.1.7-alpha`, the portable framework.** No behaviour change for the Calendar desktop app.
 - **Desktop: the import and export dialogs are now the modern Explorer file dialogs, and reminders use the shared notification icon.** Importing and exporting an `.ics` file opens the same Explorer-style dialogs as the rest of Kubuno (quick access, search, the current Windows look) instead of the legacy dialog, and reminder balloons now come from the framework's shared notification-area icon.
