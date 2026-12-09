@@ -5,13 +5,13 @@
 //! calls [`run`].
 //!
 //! `kubuno-calendar [--dark] [--culture fr|en] [--view month|week|day|year|schedule] [--date yyyy-mm-dd]
-//!  [--sample | --live]`
+//!  [--days N] [--sample | --doc <calendar-id>]`
 //!
-//! The live-server path (`--live`, the shell's token broker, `listEvents` over the window) is a later
-//! increment; for now the app renders the offline sample dataset (`crate::sample`).
+//! Without `--doc` the app renders the offline sample dataset (`crate::sample`); with `--doc <calendar-id>` the
+//! portable text UI reads that calendar from the account's server through the shell's token broker.
 
 use kubuno_calendar_core::date::{Date, Lang};
-use kubuno_calendar_core::model::{Calendar, EventInstance};
+use kubuno_calendar_core::model::{Calendar, EventInstance, Instant};
 
 use crate::platform::{self, Platform, UiHost};
 use crate::state::{CalendarView, ViewMode};
@@ -32,6 +32,8 @@ pub struct Options {
     pub date: Option<String>,
     /// `--doc <calendar-id>`: open this calendar live from the server (via the shell's token broker).
     pub doc: Option<String>,
+    /// `--days N`: how many days the text agenda lists from the anchor date (else 14).
+    pub days: Option<i64>,
     /// Render the offline sample dataset (the default when no `--doc` is given).
     pub sample: bool,
 }
@@ -54,6 +56,7 @@ impl Options {
                 "--view" => options.view = args.next(),
                 "--date" => options.date = args.next(),
                 "--doc" => options.doc = args.next(),
+                "--days" => options.days = args.next().and_then(|d| d.parse().ok()),
                 "--sample" => options.sample = true,
                 // Handled by the framework splash screen itself (reads the process arguments).
                 "--no-splash" => {}
@@ -81,6 +84,11 @@ impl Options {
             v.current = d;
         }
         v
+    }
+
+    /// The number of days of the text agenda (14 by default, 1 to 366).
+    pub fn agenda_days(&self) -> i64 {
+        self.days.unwrap_or(14).clamp(1, 366)
     }
 
     /// The dataset to show. Live loading is a later increment, so this is the sample for now, moved next to the date the app opens on (today unless `--date`).
@@ -132,12 +140,80 @@ impl TextUi {
     }
 }
 
+impl TextUi {
+    /// The agenda: the events that overlap the `days` days starting at `from`, in start order, one line each
+    /// (`Wed 2026-10-14  13:00-14:00  Design review`). An all-day event shows `all day`.
+    pub fn render_agenda(events: &[EventInstance], from: Date, days: i64, lang: Lang, offset_minutes: i32) -> Vec<String> {
+        let until = from.add_days(days);
+        let mut rows: Vec<(i64, String)> = Vec::new();
+        for e in events {
+            let (Some(start), Some(end)) = (Instant::parse(&e.starts_at), Instant::parse(&e.ends_at)) else {
+                continue;
+            };
+            let (first, last, when) = if e.all_day {
+                (start.utc_date(), end.utc_date(), "all day".to_string())
+            } else {
+                let (s, en) = (start.local(offset_minutes), end.local(offset_minutes));
+                (s.date, en.date, format!("{:02}:{:02}-{:02}:{:02}", s.hour, s.minute, en.hour, en.minute))
+            };
+            if last.days_since(from) < 0 || first.days_since(until) >= 0 {
+                continue;
+            }
+            let mut line = format!("{} {}  {:<11}  {}", weekday_name(first, lang), first.iso(), when, e.title);
+            if last != first {
+                line.push_str(&format!(" (until {})", last.iso()));
+            }
+            if let Some(place) = e.location.as_deref().filter(|l| !l.is_empty()) {
+                line.push_str(&format!(" @ {place}"));
+            }
+            rows.push((start.epoch_seconds, line));
+        }
+        rows.sort();
+        let mut lines = vec![format!("Agenda - {} to {}", from.iso(), until.add_days(-1).iso())];
+        if rows.is_empty() {
+            lines.push("  (no events)".to_string());
+        }
+        lines.extend(rows.into_iter().map(|(_, l)| format!("  {l}")));
+        lines
+    }
+}
+
+/// The three-letter weekday of a date in the UI language.
+fn weekday_name(d: Date, lang: Lang) -> &'static str {
+    const EN: [&str; 7] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    const FR: [&str; 7] = ["lun", "mar", "mer", "jeu", "ven", "sam", "dim"];
+    let table = if lang == Lang::Fr { &FR } else { &EN };
+    table[d.weekday_mon0() as usize % 7]
+}
+
 impl UiHost for TextUi {
     fn run(&self, options: &Options) -> i32 {
         let state = options.initial_state();
-        let (_calendars, events) = options.dataset();
         let offset = platform::current().clock.utc_offset_minutes();
-        for line in TextUi::render_month(&state, &events, offset) {
+        let days = options.agenda_days();
+        let (month_events, agenda_events) = match options.doc.as_deref() {
+            Some(id) => {
+                let loaded = crate::live::fetch_month(id, state.current, state.week_starts_on)
+                    .and_then(|m| crate::live::fetch_events(id, state.current, state.current.add_days(days)).map(|a| (m, a)));
+                match loaded {
+                    Ok(pair) => pair,
+                    Err(e) => {
+                        eprintln!("{PROGRAM}: cannot read calendar {id}: {e}");
+                        return 1;
+                    }
+                }
+            }
+            None => {
+                println!("(offline sample data - pass --doc <calendar-id> to read a calendar of the server)");
+                let (_calendars, events) = options.dataset();
+                (events.clone(), events)
+            }
+        };
+        for line in TextUi::render_month(&state, &month_events, offset) {
+            println!("{line}");
+        }
+        println!();
+        for line in TextUi::render_agenda(&agenda_events, state.current, days, state.lang, offset) {
             println!("{line}");
         }
         0
@@ -166,5 +242,37 @@ mod tests {
         assert!(lines.iter().filter(|l| l.contains("banners:")).count() >= 2);
         // Today (the 12th) is marked.
         assert!(lines.iter().any(|l| l.contains("*12(")));
+    }
+
+    #[test]
+    fn agenda_lists_the_window_in_start_order() {
+        let from = Date::new(2026, 10, 14).expect("d");
+        let lines = TextUi::render_agenda(&crate::sample::events(), from, 3, Lang::En, 0);
+        assert!(lines[0].contains("2026-10-14 to 2026-10-16"));
+        let body = lines[1..].join("\n");
+        // Wednesday's events come in start order; the Conference starts on the 15th.
+        let order: Vec<usize> =
+            ["Design review", "1:1 with Sam", "Dentist", "Pick up kids", "Conference"].iter().map(|t| body.find(t).expect(t)).collect();
+        assert!(order.windows(2).all(|w| w[0] < w[1]), "{body}");
+        assert!(body.contains("Wed 2026-10-14  13:00-14:00"));
+        assert!(body.contains("(until 2026-10-19)"));
+        // Outside the window.
+        assert!(!body.contains("Sprint demo") && !body.contains("Birthday"));
+    }
+
+    #[test]
+    fn agenda_applies_the_zone_offset_and_handles_empty_windows() {
+        let from = Date::new(2026, 10, 12).expect("d");
+        let lines = TextUi::render_agenda(&crate::sample::events(), from, 1, Lang::Fr, 120);
+        assert!(lines[1].contains("lun 2026-10-12  09:00-09:15"), "{lines:?}");
+        let empty = TextUi::render_agenda(&crate::sample::events(), Date::new(2027, 1, 4).expect("d"), 7, Lang::En, 0);
+        assert_eq!(empty[1], "  (no events)");
+    }
+
+    #[test]
+    fn days_option() {
+        assert_eq!(Options::parse(["--days", "7"].map(String::from)).agenda_days(), 7);
+        assert_eq!(Options::parse(["--days", "0"].map(String::from)).agenda_days(), 1);
+        assert_eq!(Options::default().agenda_days(), 14);
     }
 }
