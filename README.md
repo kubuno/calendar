@@ -67,7 +67,7 @@ core (kubuno/core)  ──proxy──►  kubuno-calendar (this repo, :3102)
 - **Server** - `server/`: Axum + SQLx through the shared `kubuno-db` layer - PostgreSQL (schema `calendar`), MySQL/MariaDB or SQLite; migrations in `server/migrations/`.
 - **Web** - `web/`: a React bundle built to `entry.js`, consuming `@kubuno/sdk`, `@kubuno/ui` and `@kubuno/drive` from npm (provided by the host at runtime via the import map).
 - **Shared engine** - `common/core` (`Kubuno.Calendar.Core`): the Rust calendar engine shared by every client.
-- **Desktop** - `desktop/`: the native clients (`desktop/common` is the portable app, `desktop/windows` the Win32 app, `desktop/linux` and `desktop/macos` the text-interface entry points; see [Desktop app](#desktop-app)).
+- **Desktop** - `desktop/`: the native clients (`desktop/common` is the portable app, `desktop/common/kubuno-calendar-desktop-ui` the portable window, `desktop/windows`, `desktop/linux` and `desktop/macos` the entry points; see [Desktop app](#desktop-app)).
 - **Mobile** - `mobile/`: reserved for the mobile apps; nothing is ported yet (see `mobile/README.md`).
 
 ## Install
@@ -110,8 +110,9 @@ bash build_kbpkg.sh                         # → dist/calendar-<version>-<os>-<
 The native client is a Cargo workspace of its own in `desktop/`, independent of the server's. It is built on the Kubuno desktop framework (the `desktop/` folder of [`kubuno/core`](https://github.com/kubuno/core), taken by git tag and linked statically).
 
 - `desktop/common` holds the portable app: launch options, view state, sample data, platform extension points and a text interface.
+- `desktop/common/kubuno-calendar-desktop-ui` holds the window itself, portable: the `.kbview` views and their code-behind, the custom-drawn controls and the resources. All three entry points run it; it contains no Win32 code.
 - `desktop/windows` is **Kubuno Calendar for Windows** (`kubuno-calendar.exe`), a Win32 window painted with the framework's portable raster renderer by default (`KUBUNO_RENDERER=d2d` selects Direct2D).
-- `desktop/linux` and `desktop/macos` are thin entry points (`kubuno-calendar-desktop`) that run the common app with its text interface: the month grid and an agenda of the coming days, from the offline sample (`--sample`) or from a calendar of the server (`--doc <calendar-id>`, through the desktop shell's token broker). A native window for these systems is not written yet.
+- `desktop/linux` and `desktop/macos` are the entry points (`kubuno-calendar-desktop`) that open the same window through the framework's portable host (X11 or Wayland on Linux, AppKit on macOS, with the native traffic lights and menu bar). `--text` keeps the text interface (the month grid and an agenda from `--sample` or `--doc <calendar-id>`), also shown when no display server is reachable. Reminder notifications and the iCalendar file dialogs are not available there yet (framework platform services).
 
 ```sh
 cd desktop

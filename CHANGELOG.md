@@ -11,7 +11,13 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Added
 
-- Desktop: Linux and macOS apps (`kubuno-calendar-desktop`), thin entry points running the portable app with its text interface. It prints the month grid and an agenda of the coming days (`--days N`) from the offline sample (`--sample`) or from a calendar of the server (`--doc <calendar-id>`, through the desktop shell's token broker). Both are listed in `Kubuno.Calendar.slnx`.
+- Desktop: **Kubuno Calendar opens its real window on Linux and macOS.** The views, controls and resources of the Windows app now live in a portable crate (`desktop/common/kubuno-calendar-desktop-ui`) shared by the three entry points, and run on the Kubuno desktop framework's own window host (X11, Wayland, AppKit with the native traffic lights and menu bar). `--text` keeps the text interface, which is also shown when no display server is reachable. Linux and macOS read the local date and time zone. Not available there yet: reminder notifications (logged only) and the system file dialogs of the iCalendar import and export, which arrive with the framework's platform services.
+
+- Desktop: Linux and macOS apps (`kubuno-calendar-desktop`), entry points running the portable app with its text interface. It prints the month grid and an agenda of the coming days (`--days N`) from the offline sample (`--sample`) or from a calendar of the server (`--doc <calendar-id>`, through the desktop shell's token broker). Both are listed in `Kubuno.Calendar.slnx`.
+
+### Changed
+
+- Desktop: the Windows app's library crate was replaced by `kubuno-calendar-desktop-ui` (in `desktop/common`, listed in `Kubuno.Calendar.slnx`); the Windows executable keeps only its clock, splash screen and manifest. Behaviour on Windows is unchanged.
 
 ### Fixed
 
