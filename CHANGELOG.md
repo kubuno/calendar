@@ -9,6 +9,10 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ## [Unreleased]
 
+### Fixed
+
+- **Desktop: labels no longer truncated with "…" in the toolbar and sidebar.** The "Today" button, the previous/next arrows, "Add a location" and "New booking page" are now wide enough in French and English, and the empty booking list is shown in the UI language ("Aucun planning") when running offline.
+
 ### Changed
 
 - **Desktop framework updated to `desktop-v0.1.7-alpha`, the portable framework.** No behaviour change for the Calendar desktop app.

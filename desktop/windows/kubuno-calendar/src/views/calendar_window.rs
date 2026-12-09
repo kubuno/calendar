@@ -151,6 +151,10 @@ impl CalendarWindow {
                 let (offset, fr) = { let m = self.model.borrow(); (m.offset_minutes, m.view.lang == kubuno_calendar_core::date::Lang::Fr) };
                 crate::notify::start_worker(doc, offset, fr);
             }
+        } else {
+            // Offline: seed the empty-state text so it follows the UI language.
+            let fr = self.lang_fr();
+            self.sched_list.with(|v| v.set_rows(Vec::new(), fr));
         }
         self.reload_live();
         self.refresh();
