@@ -95,7 +95,11 @@ impl CalendarView {
             // Month + Schedule.
             _ => format(self.current, DateFormat::MonthYear, self.lang),
         };
-        title_case(&raw)
+        // English titles are title-cased (the web `capitalize` class); French keeps lowercase "du" and month names.
+        match self.lang {
+            Lang::En => title_case(&raw),
+            Lang::Fr => capitalize(&raw),
+        }
     }
 }
 
