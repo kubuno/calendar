@@ -17,6 +17,7 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ### Changed
 
+- The desktop apps build on the Kubuno desktop framework 0.1.12-alpha: colour emoji on macOS and Linux, and an emoji no longer makes its line taller.
 - Desktop: build on kubuno-desktop 0.1.11-alpha. On macOS the traffic lights are now centred in the title band and the application menu is named "Kubuno Calendar".
 
 - Desktop: the Windows app's library crate was replaced by `kubuno-calendar-desktop-ui` (in `desktop/common`, listed in `Kubuno.Calendar.slnx`); the Windows executable keeps only its clock, splash screen and manifest. Behaviour on Windows is unchanged.
