@@ -27,6 +27,8 @@ export interface InstancePolicy {
   maxEventGuests: number
   /** The instance's own domain names, lowercase. */
   internalDomains: string[]
+  /** Public demo: outbound fetches (remote feeds, place search) are disabled. */
+  demo: boolean
 }
 
 /** Permissive until the query answers: the first paint must not flash a screen
@@ -40,6 +42,7 @@ export const INSTANCE_POLICY_DEFAULTS: InstancePolicy = {
   allowWorkingLocation:       true,
   maxEventGuests:             0,
   internalDomains:            [],
+  demo:                       false,
 }
 
 interface RawPolicy {
@@ -51,6 +54,7 @@ interface RawPolicy {
   allow_working_location?:       boolean
   max_event_guests?:             number
   internal_domains?:             string[]
+  demo?:                         boolean
 }
 
 export function useInstancePolicy(): InstancePolicy {
@@ -74,6 +78,7 @@ export function useInstancePolicy(): InstancePolicy {
       allowWorkingLocation:       data.allow_working_location       ?? d.allowWorkingLocation,
       maxEventGuests:             typeof data.max_event_guests === 'number' ? data.max_event_guests : d.maxEventGuests,
       internalDomains:            Array.isArray(data.internal_domains) ? data.internal_domains : d.internalDomains,
+      demo:                       data.demo === true,
     }
   }, [data])
 }

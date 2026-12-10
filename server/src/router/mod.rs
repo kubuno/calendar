@@ -76,6 +76,8 @@ pub fn build(state: AppState) -> Router {
         .route("/weather/locations/:id",     patch(weather::update_location).delete(weather::delete_location))
         .route("/weather/forecast",          get(weather::get_forecast))
         .route("/weather/geocode",           get(weather::geocode))
+        // Demo mode (no-op otherwise): behind the authentication so it knows the user.
+        .layer(middleware::from_fn_with_state(state.clone(), crate::services::demo::demo_guard))
         .layer(middleware::from_fn_with_state(state.clone(), require_auth))
         .with_state(state.clone());
 

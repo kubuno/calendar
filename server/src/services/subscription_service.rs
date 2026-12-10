@@ -8,6 +8,7 @@
 use chrono::Utc;
 use kubuno_db::{params, DbPool, DbValue};
 use std::collections::HashSet;
+use std::net::{IpAddr, SocketAddr};
 use uuid::Uuid;
 
 use crate::{
@@ -27,6 +28,46 @@ use crate::{
 const MAX_FEED_BYTES: usize = 10 * 1024 * 1024; // 10 MB
 const MAX_FEED_EVENTS: usize = 5_000;
 const FETCH_TIMEOUT_SECS: u64 = 20;
+const MAX_REDIRECTS: usize = 5;
+
+/// `true` for every address a feed must never be fetched from: loopback,
+/// private, link-local, carrier-grade NAT (100.64/10), unspecified, broadcast,
+/// multicast, and the IPv6 equivalents (also when an IPv4 address is embedded).
+pub fn ip_is_forbidden(ip: IpAddr) -> bool {
+    match ip {
+        IpAddr::V4(v4) => {
+            let o = v4.octets();
+            v4.is_loopback()
+                || v4.is_private()
+                || v4.is_link_local()
+                || v4.is_unspecified()
+                || v4.is_broadcast()
+                || v4.is_multicast()
+                || (o[0] == 100 && (o[1] & 0xc0) == 64)
+                || o[0] == 0
+                || (o[0] == 192 && o[1] == 0 && o[2] == 0)
+                || o[0] >= 240
+        }
+        IpAddr::V6(v6) => {
+            if let Some(v4) = v6.to_ipv4_mapped() {
+                return ip_is_forbidden(IpAddr::V4(v4));
+            }
+            let seg = v6.segments();
+            // NAT64 well-known prefix 64:ff9b::/96 embeds an IPv4 address.
+            if seg[0] == 0x0064 && seg[1] == 0xff9b && seg[2..6].iter().all(|s| *s == 0) {
+                let v4 = std::net::Ipv4Addr::new(
+                    (seg[6] >> 8) as u8, seg[6] as u8, (seg[7] >> 8) as u8, seg[7] as u8,
+                );
+                return ip_is_forbidden(IpAddr::V4(v4));
+            }
+            v6.is_loopback()
+                || v6.is_unspecified()
+                || v6.is_multicast()
+                || (seg[0] & 0xfe00) == 0xfc00 // unique local fc00::/7
+                || (seg[0] & 0xffc0) == 0xfe80 // link-local fe80::/10
+        }
+    }
+}
 
 pub struct SubscriptionService;
 
@@ -47,34 +88,97 @@ impl SubscriptionService {
                 "Seuls les flux http(s) ou webcal sont acceptés".into(),
             ));
         }
-        let host = url
-            .host_str()
-            .ok_or_else(|| CalendarError::Validation("URL de flux sans hôte".into()))?
-            .to_ascii_lowercase();
-        let is_private = host == "localhost"
-            || host == "0.0.0.0"
-            || host.ends_with(".local")
-            || host.ends_with(".internal")
-            || match host.parse::<std::net::IpAddr>() {
-                Ok(ip) => match ip {
-                    std::net::IpAddr::V4(v4) => {
-                        v4.is_loopback()
-                            || v4.is_private()
-                            || v4.is_link_local()
-                            || v4.is_unspecified()
-                    }
-                    std::net::IpAddr::V6(v6) => {
-                        v6.is_loopback() || v6.is_unspecified() || (v6.segments()[0] & 0xfe00) == 0xfc00
-                    }
-                },
-                Err(_) => false,
-            };
-        if is_private {
+        match url.host() {
+            None => return Err(CalendarError::Validation("URL de flux sans hôte".into())),
+            Some(url::Host::Ipv4(ip)) => Self::reject_ip(IpAddr::V4(ip))?,
+            Some(url::Host::Ipv6(ip)) => Self::reject_ip(IpAddr::V6(ip))?,
+            Some(url::Host::Domain(d)) => {
+                let host = d.to_ascii_lowercase();
+                if host == "localhost"
+                    || host.ends_with(".localhost")
+                    || host.ends_with(".local")
+                    || host.ends_with(".internal")
+                    || host.ends_with(".lan")
+                {
+                    return Err(CalendarError::Validation(
+                        "Cet hôte n'est pas autorisé pour un abonnement".into(),
+                    ));
+                }
+            }
+        }
+        Ok(url.to_string())
+    }
+
+    fn reject_ip(ip: IpAddr) -> Result<()> {
+        if ip_is_forbidden(ip) {
             return Err(CalendarError::Validation(
                 "Cet hôte n'est pas autorisé pour un abonnement".into(),
             ));
         }
-        Ok(url.to_string())
+        Ok(())
+    }
+
+    /// Resolves the host of `url` and refuses it unless EVERY address it
+    /// resolves to is public (a public name pointing at a private address, as
+    /// used by DNS rebinding, is rejected). Returns the checked addresses so the
+    /// connection can be pinned to them.
+    async fn resolve_public(url: &reqwest::Url) -> Result<Vec<SocketAddr>> {
+        let port = url.port_or_known_default().unwrap_or(443);
+        let addrs: Vec<SocketAddr> = match url.host() {
+            Some(url::Host::Ipv4(ip)) => vec![SocketAddr::new(IpAddr::V4(ip), port)],
+            Some(url::Host::Ipv6(ip)) => vec![SocketAddr::new(IpAddr::V6(ip), port)],
+            Some(url::Host::Domain(d)) => tokio::net::lookup_host((d, port))
+                .await
+                .map_err(|e| CalendarError::Validation(format!("Flux inaccessible : {e}")))?
+                .collect(),
+            None => return Err(CalendarError::Validation("URL de flux sans hôte".into())),
+        };
+        if addrs.is_empty() {
+            return Err(CalendarError::Validation("Flux inaccessible : hôte introuvable".into()));
+        }
+        for a in &addrs {
+            Self::reject_ip(a.ip())?;
+        }
+        Ok(addrs)
+    }
+
+    /// GETs a feed with the address checks applied to the URL and to every
+    /// redirect target (followed by hand, at most [`MAX_REDIRECTS`]), connecting
+    /// to the address that was checked.
+    async fn fetch_checked(raw: &str) -> Result<reqwest::Response> {
+        let mut current = Self::validate_url(raw)?;
+        for _ in 0..=MAX_REDIRECTS {
+            let url = reqwest::Url::parse(&current)
+                .map_err(|_| CalendarError::Validation("URL de flux invalide".into()))?;
+            let addrs = Self::resolve_public(&url).await?;
+            let mut builder = reqwest::Client::builder()
+                .timeout(std::time::Duration::from_secs(FETCH_TIMEOUT_SECS))
+                .user_agent("Kubuno-Calendar/1.0 (+ics-subscription)")
+                .redirect(reqwest::redirect::Policy::none());
+            if let Some(url::Host::Domain(d)) = url.host() {
+                builder = builder.resolve_to_addrs(d, &addrs);
+            }
+            let client = builder
+                .build()
+                .map_err(|e| CalendarError::Internal(anyhow::anyhow!("client http: {e}")))?;
+            let resp = client
+                .get(url.clone())
+                .send()
+                .await
+                .map_err(|e| CalendarError::Validation(format!("Flux inaccessible : {e}")))?;
+            if resp.status().is_redirection() {
+                let next = resp
+                    .headers()
+                    .get(reqwest::header::LOCATION)
+                    .and_then(|v| v.to_str().ok())
+                    .and_then(|l| url.join(l).ok())
+                    .ok_or_else(|| CalendarError::Validation("Redirection invalide".into()))?;
+                current = Self::validate_url(next.as_str())?;
+                continue;
+            }
+            return Ok(resp);
+        }
+        Err(CalendarError::Validation("Trop de redirections".into()))
     }
 
     /// Creates a subscription calendar and runs a first sync right away.
@@ -129,17 +233,7 @@ impl SubscriptionService {
         url: &str,
         db: &DbPool,
     ) -> Result<(usize, usize, usize)> {
-        let client = reqwest::Client::builder()
-            .timeout(std::time::Duration::from_secs(FETCH_TIMEOUT_SECS))
-            .user_agent("Kubuno-Calendar/1.0 (+ics-subscription)")
-            .build()
-            .map_err(|e| CalendarError::Internal(anyhow::anyhow!("client http: {e}")))?;
-
-        let resp = client
-            .get(url)
-            .send()
-            .await
-            .map_err(|e| CalendarError::Validation(format!("Flux inaccessible : {e}")))?;
+        let resp = Self::fetch_checked(url).await?;
         if !resp.status().is_success() {
             return Err(CalendarError::Validation(format!(
                 "Flux inaccessible (HTTP {})",
@@ -281,4 +375,43 @@ fn md5_like(s: &str) -> u64 {
         h = h.wrapping_mul(0x100000001b3);
     }
     h
+}
+
+#[cfg(test)]
+mod ssrf_tests {
+    use super::*;
+
+    fn forbidden(s: &str) -> bool {
+        ip_is_forbidden(s.parse().expect("test ip"))
+    }
+
+    #[test]
+    fn private_ranges_are_forbidden() {
+        for ip in [
+            "127.0.0.1", "10.1.2.3", "172.16.0.1", "192.168.1.1", "169.254.169.254", "0.0.0.0",
+            "100.64.0.1", "100.127.255.254", "224.0.0.1", "255.255.255.255", "::1", "::",
+            "fc00::1", "fd12::1", "fe80::1", "::ffff:127.0.0.1", "::ffff:10.0.0.1", "64:ff9b::7f00:1",
+        ] {
+            assert!(forbidden(ip), "{ip} should be forbidden");
+        }
+    }
+
+    #[test]
+    fn public_addresses_are_allowed() {
+        for ip in ["93.184.216.34", "8.8.8.8", "100.128.0.1", "2606:2800:220:1::1"] {
+            assert!(!forbidden(ip), "{ip} should be allowed");
+        }
+    }
+
+    #[test]
+    fn urls_are_validated() {
+        for bad in [
+            "http://localhost/a.ics", "http://127.0.0.1/a.ics", "http://[::1]/a.ics",
+            "https://10.0.0.5/a.ics", "http://100.64.1.1/a.ics", "http://printer.lan/a.ics",
+            "ftp://example.com/a.ics", "http://[::ffff:192.168.0.1]/a.ics",
+        ] {
+            assert!(SubscriptionService::validate_url(bad).is_err(), "{bad} should be refused");
+        }
+        assert!(SubscriptionService::validate_url("webcal://example.com/a.ics").is_ok());
+    }
 }

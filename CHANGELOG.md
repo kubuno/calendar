@@ -9,6 +9,14 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ## [Unreleased]
 
+### Added
+
+- **Demo mode** (`KUBUNO_DEMO_MODE=1`, set by the core on a public demo). Subscribing to or refreshing a remote calendar and the online place search of the weather settings are refused with HTTP 403 ("Disabled in the demo"), the hourly subscription sync is not started, and the interface explains why. Every user gets, on first access, two fictional calendars with sample events and a weather location.
+
+### Security
+
+- Remote calendar subscriptions now check the resolved address of the feed host and of every redirect target (private, loopback, link-local, carrier-grade NAT and IPv6 unique-local ranges are refused, IPv6 literals included) and connect to the address that was checked, which closes DNS rebinding.
+
 ### Changed
 
 - **Linux and macOS desktop app: reminder notifications and iCalendar import/export dialogs now work** through the framework's system services (notification daemon or `UNUserNotificationCenter`, file chooser portal or `NSOpenPanel`); no change in the app itself. Needs `kubuno-desktop` 0.1.13-alpha or later.

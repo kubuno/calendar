@@ -316,7 +316,9 @@ function CalendarList() {
             // refuses it either way, so the entry is not offered.
             ...(policy.allowCalendarSubscriptions
               ? [{ type: 'action' as const, label: t('sub_title', { defaultValue: 'S’abonner à un agenda' }), icon: <Rss size={14} />, onClick: () => setShowSubscribe(true) }]
-              : []),
+              : policy.demo
+                ? [{ type: 'action' as const, label: t('sub_demo_disabled', { defaultValue: 'S’abonner à un agenda (désactivé dans la démo)' }), icon: <Rss size={14} />, disabled: true, onClick: () => {} }]
+                : []),
             { type: 'separator' },
             { type: 'action', label: t('import_sidebar_button', { defaultValue: 'Importer un fichier .ics' }), icon: <Upload size={14} />, onClick: () => setShowImport(true) },
           ] as MenuItem[]}

@@ -2,6 +2,7 @@ pub mod analytics_service;
 pub mod appointment_service;
 pub mod availability_service;
 pub mod calendar_service;
+pub mod demo;
 pub mod event_service;
 pub mod icalendar_service;
 pub mod recurrence_service;

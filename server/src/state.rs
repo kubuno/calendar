@@ -22,9 +22,14 @@ impl AppState {
     /// defaults if the lock was poisoned by a panicking writer - a lost value
     /// must never take a guard down in an unpredictable direction.
     pub fn instance(&self) -> InstanceConfig {
-        match self.instance.read() {
+        let mut cfg = match self.instance.read() {
             Ok(guard) => guard.clone(),
             Err(_)    => InstanceConfig::default(),
+        };
+        // A public demo never mirrors a remote feed, whatever the console says.
+        if self.settings.demo_mode {
+            cfg.allow_calendar_subscriptions = false;
         }
+        cfg
     }
 }

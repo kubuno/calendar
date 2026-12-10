@@ -32,5 +32,6 @@ pub async fn instance_policy(
         "allow_working_location":       c.allow_working_location,
         "max_event_guests":             c.max_event_guests,
         "internal_domains":             c.internal_domains,
+        "demo":                         state.settings.demo_mode,
     })))
 }

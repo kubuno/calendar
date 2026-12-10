@@ -279,6 +279,10 @@ async fn main() -> Result<()> {
         let state2 = state.clone();
         tokio::spawn(async move {
             use kubuno_calendar::services::subscription_service::SubscriptionService;
+            // Demo: never contact a remote feed.
+            if state2.settings.demo_mode {
+                return;
+            }
             // First pass 2 min after startup (lets the DB/network settle)
             tokio::time::sleep(Duration::from_secs(120)).await;
             loop {

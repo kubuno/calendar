@@ -5,6 +5,8 @@ import { MapPin, Plus, Trash2, Search, Star } from 'lucide-react'
 import { weatherApi, type GeocodingResult } from './api'
 import { useCalendarStore } from './store'
 import { FloatingWindow, Input, Spinner } from '@ui'
+import { useInstancePolicy } from './instancePolicy'
+import { DemoNotice } from './demo'
 
 // ── Geocoding search ──────────────────────────────────────────────────────────
 
@@ -14,6 +16,7 @@ function GeoSearch({ onSelect }: { onSelect: (r: GeocodingResult) => void }) {
   const [results, setResults] = useState<GeocodingResult[]>([])
   const [loading, setLoading] = useState(false)
   const [timer, setTimer]     = useState<ReturnType<typeof setTimeout> | null>(null)
+  const demo = useInstancePolicy().demo
 
   const search = useCallback((value: string) => {
     if (timer) clearTimeout(timer)
@@ -28,6 +31,9 @@ function GeoSearch({ onSelect }: { onSelect: (r: GeocodingResult) => void }) {
     }, 400)
     setTimer(t)
   }, [timer])
+
+  // The place search is sent to a public geocoder: refused by the server in the demo.
+  if (demo) return <DemoNotice />
 
   return (
     <div>
