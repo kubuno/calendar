@@ -6,8 +6,8 @@
 //! `kubuno-calendar-desktop [--dark] [--culture fr|en] [--view month|week|day|year|schedule] [--date yyyy-mm-dd]
 //!  [--days N] [--text] [--no-splash] [--sample | --doc <calendar-id>]`
 //!
-//! Not available here yet (they arrive with the platform services, PORTABLE-DESKTOP.md M5): the notification
-//! balloons of the reminders (logged only), the system file dialogs of the iCalendar import/export.
+//! The reminder notifications and the iCalendar import/export dialogs use the framework's system services (the
+//! notification daemon or `UNUserNotificationCenter`, the file chooser portal or `NSOpenPanel`).
 
 #[cfg(unix)]
 use kubuno_calendar_desktop_common::{app, platform::Platform};

@@ -9,6 +9,10 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ## [Unreleased]
 
+### Changed
+
+- **Linux and macOS desktop app: reminder notifications and iCalendar import/export dialogs now work** through the framework's system services (notification daemon or `UNUserNotificationCenter`, file chooser portal or `NSOpenPanel`); no change in the app itself. Needs `kubuno-desktop` 0.1.13-alpha or later.
+
 ## [0.1.10] - 2026-12-10
 
 ### Added

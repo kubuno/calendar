@@ -37,11 +37,11 @@ kubuno-calendar-desktop-ui     = { path = "common/kubuno-calendar-desktop-ui" }
 
 # One tag of the core repository pins every framework crate (core desktop/README.md, "Versions and tags").
 # Bump them together.
-kubuno-desktop                = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.12-alpha" }
-kubuno-desktop-shell-controls = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.12-alpha" }
-kubuno-desktop-header-data    = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.12-alpha" }
+kubuno-desktop                = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.13-alpha" }
+kubuno-desktop-shell-controls = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.13-alpha" }
+kubuno-desktop-header-data    = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.13-alpha" }
 # The HTTP client to the Kubuno core through the shell's token broker (the live `--doc` path).
-kubuno-desktop-sync           = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.12-alpha" }
+kubuno-desktop-sync           = { git = "https://github.com/kubuno/core", tag = "desktop-v0.1.13-alpha" }
 
 serde      = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["raw_value", "float_roundtrip"] }
