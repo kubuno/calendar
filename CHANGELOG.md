@@ -9,6 +9,8 @@ number at release time, and CI publishes that section as the GitHub Release note
 
 ## [Unreleased]
 
+## [0.1.10] - 2026-12-10
+
 ### Added
 
 - Desktop: **Kubuno Calendar opens its real window on Linux and macOS.** The views, controls and resources of the Windows app now live in a portable crate (`desktop/common/kubuno-calendar-desktop-ui`) shared by the three entry points, and run on the Kubuno desktop framework's own window host (X11, Wayland, AppKit with the native traffic lights and menu bar). `--text` keeps the text interface, which is also shown when no display server is reachable. Linux and macOS read the local date and time zone. Not available there yet: reminder notifications (logged only) and the system file dialogs of the iCalendar import and export, which arrive with the framework's platform services.
@@ -851,7 +853,8 @@ number at release time, and CI publishes that section as the GitHub Release note
 - Default application background token aligned with the core (`--body-bg` `#f8fafd`). Only
   visible when the module runs standalone: inside the shell the active theme sets it.
 
-[Unreleased]: https://github.com/kubuno/calendar/compare/v0.1.9...HEAD
+[Unreleased]: https://github.com/kubuno/calendar/compare/v0.1.10...HEAD
+[0.1.10]: https://github.com/kubuno/calendar/releases/tag/v0.1.10
 [0.1.9]: https://github.com/kubuno/calendar/releases/tag/v0.1.9
 [0.1.8]: https://github.com/kubuno/calendar/releases/tag/v0.1.8
 [0.1.7]: https://github.com/kubuno/calendar/releases/tag/v0.1.7
